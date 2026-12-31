@@ -582,17 +582,44 @@
   /* ---------- 1-click Copy Email ---------- */
   var copyBtns = Array.prototype.slice.call(document.querySelectorAll("[data-copy-email]"));
   copyBtns.forEach(function (btn) {
+    var originalLabel = btn.textContent;
+    var resetTimer = null;
+
+    function flashStatus(label) {
+      if (resetTimer) clearTimeout(resetTimer);
+      btn.textContent = label;
+      resetTimer = setTimeout(function () {
+        btn.textContent = originalLabel;
+        resetTimer = null;
+      }, 2200);
+    }
+
+    function fallbackCopy(text) {
+      try {
+        var el = document.createElement("textarea");
+        el.value = text;
+        el.setAttribute("readonly", "");
+        el.className = "sr-only";
+        document.body.appendChild(el);
+        el.select();
+        var ok = typeof document.execCommand === "function" && document.execCommand("copy");
+        document.body.removeChild(el);
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
     btn.addEventListener("click", function () {
       var addr = btn.getAttribute("data-copy-email") || "eusyra@aitherium.com";
-      var done = function () {
-        var prev = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(function () { btn.textContent = prev; }, 2200);
-      };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(addr).then(done).catch(done);
+        navigator.clipboard.writeText(addr).then(function () {
+          flashStatus("Copied");
+        }).catch(function () {
+          flashStatus(fallbackCopy(addr) ? "Copied" : "Copy failed");
+        });
       } else {
-        done();
+        flashStatus(fallbackCopy(addr) ? "Copied" : "Copy failed");
       }
     });
   });

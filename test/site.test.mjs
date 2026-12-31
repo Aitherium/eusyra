@@ -331,3 +331,14 @@ test("robots.txt, sitemap.xml, CNAME, and file permissions are clean", () => {
     assert.equal(mode, 0, `${rel}: static asset should not have executable permission bits`);
   }
 });
+
+test("JS UX regressions: pro.js strips target/rel on #setup rewrite and site.js handles copy failures honestly", () => {
+  const proJs = read("assets/pro.js");
+  assert.match(proJs, /removeAttribute\("target"\)/, "pro.js must strip target=_blank when rewriting CTA to #setup");
+  assert.match(proJs, /removeAttribute\("rel"\)/, "pro.js must strip rel when rewriting CTA to #setup");
+
+  const siteJs = read("assets/site.js");
+  assert.match(siteJs, /var originalLabel = btn\.textContent;/, "site.js must cache original copy button label outside click handler");
+  assert.match(siteJs, /Copy failed/, "site.js must report copy failure honestly instead of falsely displaying Copied");
+  assert.doesNotMatch(siteJs, /\.catch\(done\)/, "site.js must never treat clipboard rejection as success");
+});

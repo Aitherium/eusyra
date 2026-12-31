@@ -21,6 +21,8 @@
       if (preCheckoutCta) {
         preCheckoutCta.textContent = "Pass activated — start Step 01 ↓";
         preCheckoutCta.setAttribute("href", "#setup");
+        preCheckoutCta.removeAttribute("target");
+        preCheckoutCta.removeAttribute("rel");
       }
     } else if ((state === "canceled" || state === "cancel") && canceledBanner) {
       canceledBanner.hidden = false;
